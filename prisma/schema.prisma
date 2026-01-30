@@ -1,0 +1,29 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model School {
+  id             String   @id @default(uuid())
+  name           String
+  principalEmail String
+  uploadDate     DateTime @default(now())
+  status         String   @default("Pending") // Pending, Approved, Rejected
+  fileName       String? // Path to the file
+  reports        Report[]
+}
+
+model Report {
+  id          String   @id @default(uuid())
+  studentName String?
+  rollNo      String?
+  class       String?
+  status      String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  reportData  Json     // Stores M1-15, S1-15, E1-15 and scores
+  schoolId    String
+  school      School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+}
